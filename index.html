@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Солнечная система в день рождения</title>
+<meta name="description" content="Выберите дату рождения и получите космический паспорт: где стояли планеты, что это значит для вас и чего ждать от 2027 года. Живая 3D-модель Солнечной системы.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://newlisa2024.github.io/space-passport/">
+<meta property="og:title" content="Космический паспорт: Солнечная система в день вашего рождения">
+<meta property="og:description" content="Выберите дату рождения и получите космический паспорт: где стояли планеты, что это значит для вас и чего ждать от 2027 года. Живая 3D-модель Солнечной системы.">
+<meta property="og:image" content="https://newlisa2024.github.io/space-passport/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070f">
+<style>
+@font-face{font-family:"Onest";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/onest-cyrillic-400-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Onest";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/onest-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Onest";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/onest-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Onest";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/onest-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Onest";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/onest-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Onest";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/onest-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/unbounded-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  /* One visual world: deep space. Scene on the left (or on top on a phone), instrument panel beside it. */
+  color-scheme:dark;
+  --space:#05070f;
+  --panel:#0d1222;
+  --raised:#161d33;
+  --line:rgba(190,205,255,.14);
+  --ink:#e9ecf7;
+  --muted:#939cba;
+  --sun:#ffc857;
+  --earth:#74b9ff;
+  --font-display:"Unbounded","Onest",system-ui,sans-serif;
+  --font-body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--space);color:var(--ink);font:400 15px/1.45 var(--font-body);-webkit-text-size-adjust:100%}
+button,select{font:inherit;color:inherit}
+h1,h2,p{margin:0}
+main{display:flex;flex-direction:column}
+#stage{position:relative;height:min(62vh,560px);min-height:320px;overflow:hidden;background:var(--space);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 0;margin:-14px 0 0 -4px;background:none;border:0;pointer-events:auto;cursor:pointer;font-size:12px;font-weight:500;color:var(--ink);text-shadow:0 0 4px #000,0 0 8px #000;white-space:nowrap;will-change:transform}
+.lbl i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px rgba(5,7,15,.6)}
+.lbl.nodot i{visibility:hidden}
+.lbl.notext span{display:none}
+.lbl.on span{color:var(--sun)}
+.lbl[data-id="Earth"] span{color:var(--earth)}
+.lbl:focus-visible{outline:2px solid var(--sun);outline-offset:1px;border-radius:6px}
+#when{position:absolute;left:16px;top:14px;pointer-events:none;text-shadow:0 0 6px #000,0 0 14px #000}
+#whenDate{font:500 clamp(17px,4.6vw,24px)/1.2 var(--font-display);font-variant-numeric:tabular-nums}
+#whenTag{margin-top:4px;font-size:13px;color:var(--sun);min-height:1.2em}
+#hint{position:absolute;left:16px;bottom:12px;right:140px;font-size:12px;color:var(--muted);pointer-events:none;text-shadow:0 0 6px #000}
+#whole{position:absolute;right:16px;bottom:12px}
+#fail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted)}
+#side{background:var(--panel);border-top:1px solid var(--line);padding:18px 16px 28px;display:flex;flex-direction:column;gap:20px}
+h1{font:500 19px/1.3 var(--font-display);text-wrap:balance}
+.lead{color:var(--muted);margin-top:6px;font-size:14px}
+h2{font:600 13px/1.3 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>*{min-width:0}
+select,.btn{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--raised);padding:0 12px}
+select{flex:1 1 70px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 18px,calc(100% - 10px) 18px;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+#bm{flex:2 1 110px}
+.btn{cursor:pointer;flex:1 1 auto;transition:background .15s,border-color .15s}
+.btn:hover{border-color:rgba(190,205,255,.35)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--sun);border-color:var(--sun);color:#1b1404;font-weight:600;flex:1 1 100%}
+.btn.primary:hover{background:#ffd578}
+.btn[aria-pressed="true"]{border-color:var(--sun);color:var(--sun)}
+.btn.small{height:34px;font-size:13px;flex:none;background:rgba(13,18,34,.8)}
+select:focus-visible,.btn:focus-visible,.body:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+#err{color:#ff9d8a;font-size:14px;margin-top:8px;display:none}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.seg button{height:38px;border:0;border-left:1px solid var(--line);background:var(--raised);cursor:pointer;font-size:13px;padding:0 4px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--sun);color:#1b1404;font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--sun);outline-offset:-3px}
+.cap{font-size:13px;color:var(--muted);margin-top:8px}
+#list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.body{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:10px 12px;background:none;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer}
+li:first-child .body{border-top:0}
+.body:hover,.body.on{background:var(--raised)}
+.body i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.body b{font-weight:600}
+.body .sign{color:var(--muted);font-size:14px}
+.body .deg{font-variant-numeric:tabular-nums;font-size:14px;text-align:right}
+.retro{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;border:1px solid var(--line);font-size:11px;color:var(--sun);vertical-align:1px}
+#card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--raised)}
+#card h2{color:var(--ink);font-size:16px;letter-spacing:0;text-transform:none;margin-bottom:8px}
+#card dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;font-size:14px}
+#card dt{color:var(--muted)}
+#card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#reading{display:flex;flex-direction:column;gap:16px}
+#reading h2{font:500 16px/1.3 var(--font-display);letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+#reading .sub{color:var(--muted);font-size:14px;margin-top:4px}
+.teaser{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:4px}
+.items{display:grid;gap:12px}
+.item{border-left:3px solid var(--c);padding:1px 0 1px 12px}
+.item h3,.box h3{font-size:15px;font-weight:600;margin:0}
+.item .role{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+.item p{font-size:14px;margin-top:3px;color:#cfd5e8}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--raised);display:grid;gap:10px}
+.box p{font-size:14px;color:#cfd5e8}
+.box p b{color:var(--ink)}
+.facts{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;font-size:14px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.wish{border-color:var(--sun)}
+#reading a{color:var(--sun)}
+.wish p{color:var(--sun);font-size:15px}
+#shareText{width:100%;min-height:150px;border-radius:10px;border:1px solid var(--line);background:var(--space);color:var(--ink);font:inherit;font-size:13px;padding:10px;resize:vertical}
+.note{font-size:13px;color:var(--muted);max-width:65ch}
+@media (min-width:900px){
+  body{overflow:hidden}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:100%}
+  #stage{height:100%;min-height:0}
+  #side{border-top:0;border-left:1px solid var(--line);overflow-y:auto;padding:24px 20px 32px}
+  h1{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="3D-модель Солнечной системы">
+    <canvas id="scene"></canvas>
+    <div id="labels"></div>
+    <div id="when"><div id="whenDate"></div><div id="whenTag"></div></div>
+    <div id="hint">Вращайте пальцем или мышью. Приближайте щипком или колесом.</div>
+    <button class="btn small" id="whole" type="button" hidden>Вся система</button>
+    <div id="fail">Браузер не смог включить 3D-графику. Список планет ниже всё равно работает.</div>
+  </section>
+
+  <aside id="side">
+    <header>
+      <h1>Солнечная система в день вашего рождения</h1>
+      <p class="lead">Выберите дату рождения. Страница покажет, где стояли планеты, что это значит для вас и чего ждать от <span class="yr"></span> года.</p>
+    </header>
+
+    <form id="birth" autocomplete="off">
+      <h2>Дата рождения</h2>
+      <div class="row">
+        <select id="bd" aria-label="День"></select>
+        <select id="bm" aria-label="Месяц"></select>
+        <select id="by" aria-label="Год"></select>
+        <button class="btn primary" type="submit">Узнать, что говорят планеты</button>
+      </div>
+      <p id="err" role="alert"></p>
+    </form>
+
+    <section id="reading" aria-live="polite"></section>
+
+    <section>
+      <h2>Время в сцене</h2>
+      <div class="row">
+        <button class="btn" id="play" type="button">Запустить время</button>
+        <button class="btn" id="back" type="button" aria-pressed="false">Назад во времени</button>
+      </div>
+      <div class="seg" role="group" aria-label="Скорость за одну секунду">
+        <button type="button" data-sp="1">день</button>
+        <button type="button" data-sp="7">неделя</button>
+        <button type="button" data-sp="30.44">месяц</button>
+        <button type="button" data-sp="365.25">год</button>
+      </div>
+      <p class="cap">Столько проходит за одну секунду.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="toBirth" type="button" disabled>К дню рождения</button>
+        <button class="btn" id="toNow" type="button">Сегодня</button>
+        <button class="btn" id="real" type="button" aria-pressed="false">Настоящие расстояния</button>
+      </div>
+    </section>
+
+    <section id="card" hidden></section>
+
+    <section>
+      <h2 id="listTitle">Знаки зодиака</h2>
+      <ul id="list"></ul>
+      <p class="cap" id="listCap" hidden>Эта таблица следует за датой в сцене. Ваш космический паспорт выше всегда относится к дню рождения.</p>
+    </section>
+
+    <p class="note">Описания знаков и прогноз на год взяты из астрологии и нужны для настроения, это не наука. Положения планет, даты и цифры рассчитаны точно. Знаки показаны так, как светила видны с Земли, по тропическому зодиаку, принятому в западной астрологии. Расчёт идёт на 12:00 по Гринвичу. Луна проходит около 13° в сутки, поэтому её знак зависит от часа рождения. В сцене планеты стоят на своих настоящих местах вокруг Солнца, а их размеры увеличены, иначе их не разглядеть.</p>
+  </aside>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/astronomy.browser.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var DAY=864e5, AU_KM=149597870.7;
+var MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var SIGNS=['Овне','Тельце','Близнецах','Раке','Льве','Деве','Весах','Скорпионе','Стрельце','Козероге','Водолее','Рыбах'];
+var GLYPH=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+var MIN_T=Date.UTC(1700,0,1), MAX_T=Date.UTC(2300,0,1);
+
+// size = radius in scene units (enlarged), period in days, diam in km
+var BODIES=[
+ {id:'Sun',name:'Солнце',c:'#ffc857',size:2.4,diam:1392700},
+ {id:'Mercury',name:'Меркурий',c:'#b5b0a8',size:.38,period:87.969,diam:4879,year:'88 суток'},
+ {id:'Venus',name:'Венера',c:'#e8c98a',size:.58,period:224.701,diam:12104,year:'225 суток'},
+ {id:'Earth',name:'Земля',c:'#74b9ff',size:.62,period:365.256,diam:12742,year:'365 суток'},
+ {id:'Moon',name:'Луна',c:'#cfd3dc',size:.2,diam:3475,year:'27,3 суток вокруг Земли'},
+ {id:'Mars',name:'Марс',c:'#e0704a',size:.46,period:686.98,diam:6779,year:'687 суток'},
+ {id:'Jupiter',name:'Юпитер',c:'#d9b38c',size:1.6,period:4332.59,diam:139820,year:'11,9 года'},
+ {id:'Saturn',name:'Сатурн',c:'#e6d19a',size:1.3,period:10759.22,diam:116460,year:'29,5 года'},
+ {id:'Uranus',name:'Уран',c:'#a5e1e6',size:1.0,period:30688.5,diam:50724,year:'84 года'},
+ {id:'Neptune',name:'Нептун',c:'#5b7cf0',size:.96,period:60182,diam:49244,year:'165 лет'},
+ {id:'Pluto',name:'Плутон',c:'#c9a98c',size:.3,period:90560,diam:2377,year:'248 лет'}
+];
+var BY={};BODIES.forEach(function(b){BY[b.id]=b});
+// order of the zodiac list
+var LIST=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+
+function todayNoon(){var n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate(),12)}
+function isoOf(t){return new Date(t).toISOString().slice(0,10)}
+function fmtDate(t){var d=new Date(t);return d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear()}
+function num(x,dig){return x.toLocaleString('ru-RU',{minimumFractionDigits:dig,maximumFractionDigits:dig})}
+
+var state={birth:null,t:todayNoon(),playing:false,dir:1,speed:7,real:false,sel:null,f:['','','']};
+
+/* ---------- astronomy ---------- */
+var A=window.Astronomy, ROT=A?A.Rotation_EQJ_ECL():null;
+function ecl(v){var r=A.RotateVector(ROT,v);return [r.x,r.y,r.z]}      // J2000 ecliptic, AU
+function helio(id,t){return ecl(A.HelioVector(id,new Date(t)))}
+function moonGeo(t){return ecl(A.GeoMoon(new Date(t)))}
+function geoLon(id,t){                                                // ecliptic longitude of date, as seen from Earth
+  var d=new Date(t);
+  if(id==='Sun')return A.SunPosition(d).elon;
+  if(id==='Moon')return A.EclipticGeoMoon(d).lon;
+  return A.Ecliptic(A.GeoVector(id,d,true)).elon;
+}
+function isRetro(id,t){
+  if(id==='Sun'||id==='Moon')return false;
+  var a=geoLon(id,t-DAY/2),b=geoLon(id,t+DAY/2);
+  return ((b-a+540)%360-180)<0;
+}
+
+/* ---------- date form ---------- */
+(function(){
+  var bd=$('bd'),bm=$('bm'),by=$('by'),i,o;
+  function opt(sel,v,text){o=document.createElement('option');o.value=v;o.textContent=text;sel.appendChild(o)}
+  opt(bd,'','День');for(i=1;i<=31;i++)opt(bd,i,i);
+  opt(bm,'','Месяц');for(i=0;i<12;i++)opt(bm,i+1,MONTHS[i]);
+  opt(by,'','Год');for(i=new Date().getFullYear();i>=1900;i--)opt(by,i,i);
+})();
+function showErr(msg){var e=$('err');e.textContent=msg;e.style.display=msg?'block':'none'}
+function setHash(){try{var h=state.birth?'#d-'+state.birth:'';if(location.hash!==h)history.replaceState(null,'',h||location.pathname+location.search)}catch(e){try{location.hash=state.birth?'d-'+state.birth:''}catch(e2){}}}
+function parseIso(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;var y=+m[1],mo=+m[2],d=+m[3],t=Date.UTC(y,mo-1,d,12),D=new Date(t);
+  if(y<1900||y>2100||D.getUTCMonth()!==mo-1||D.getUTCDate()!==d)return null;return t}
+function setBirth(iso,jump){
+  var t=parseIso(iso);if(t===null||t>todayNoon())return false;
+  state.birth=iso;var p=iso.split('-');state.f=[String(+p[2]),String(+p[1]),p[0]];
+  $('bd').value=state.f[0];$('bm').value=state.f[1];$('by').value=state.f[2];
+  $('toBirth').disabled=false;
+  if(jump){state.t=t;state.playing=false}
+  return true;
+}
+$('birth').addEventListener('submit',function(e){
+  e.preventDefault();
+  var d=$('bd').value,m=$('bm').value,y=$('by').value;
+  if(!d||!m||!y){showErr('Выберите день, месяц и год.');return}
+  var iso=y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2);
+  if(!setBirth(iso,true)){var pt=parseIso(iso);showErr(pt!==null&&pt>todayNoon()?'Этот день ещё не наступил. Выберите дату не позже сегодняшней.':'Такой даты нет. Проверьте день и месяц.');return}
+  showErr('');setHash();syncUI();refreshList(true);renderReading();
+});
+['bd','bm','by'].forEach(function(id,i){$(id).addEventListener('change',function(){state.f[i]=this.value})});
+
+/* ---------- controls ---------- */
+$('play').addEventListener('click',function(){state.playing=!state.playing;syncUI()});
+$('back').addEventListener('click',function(){state.dir=-state.dir;syncUI()});
+$('toNow').addEventListener('click',function(){state.t=todayNoon();state.playing=false;syncUI();refreshList(true)});
+$('toBirth').addEventListener('click',function(){var t=parseIso(state.birth);if(t!==null){state.t=t;state.playing=false;syncUI();refreshList(true)}});
+$('real').addEventListener('click',function(){state.real=!state.real;if(!state.sel)cam.want=fitDist();syncUI()});
+$('whole').addEventListener('click',function(){select(null)});
+Array.prototype.forEach.call(document.querySelectorAll('.seg button'),function(b){
+  b.addEventListener('click',function(){state.speed=+b.dataset.sp;syncUI()});
+});
+function syncUI(){
+  $('play').textContent=state.playing?'Пауза':'Запустить время';
+  $('play').setAttribute('aria-pressed',state.playing);
+  $('back').setAttribute('aria-pressed',state.dir<0);
+  $('real').setAttribute('aria-pressed',state.real);
+  $('toBirth').disabled=!state.birth;
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'),function(b){b.setAttribute('aria-pressed',(+b.dataset.sp===state.speed))});
+  $('whole').hidden=!state.sel;
+  Array.prototype.forEach.call(document.querySelectorAll('.body,.lbl'),function(el){el.classList.toggle('on',el.dataset.id===state.sel)});
+}
+
+/* ---------- zodiac list and detail card ---------- */
+var listEls={};
+(function(){
+  var ul=$('list');
+  LIST.forEach(function(id){
+    var b=BY[id],li=document.createElement('li'),btn=document.createElement('button');
+    btn.type='button';btn.className='body';btn.dataset.id=id;btn.style.setProperty('--c',b.c);
+    btn.innerHTML='<i></i><span><b></b> <span class="sign"></span></span><span class="deg"></span>';
+    btn.querySelector('b').textContent=b.name;
+    btn.addEventListener('click',function(){select(state.sel===id?null:id)});
+    li.appendChild(btn);ul.appendChild(li);
+    listEls[id]={sign:btn.querySelector('.sign'),deg:btn.querySelector('.deg')};
+  });
+})();
+var lastList=0,lastKey='';
+function refreshList(force){
+  if(!A)return;
+  var now=performance.now();
+  if(!force&&now-lastList<250)return;
+  lastList=now;
+  var t=state.t,isBirth=state.birth&&isoOf(t)===state.birth&&!state.playing,isNow=isoOf(t)===isoOf(todayNoon());
+  $('whenDate').textContent=fmtDate(t);
+  $('whenTag').textContent=isBirth?'день рождения':(isNow?'сегодня':'');
+  $('listTitle').textContent='Знаки зодиака на '+fmtDate(t);
+  $('listCap').hidden=!state.birth||isoOf(t)===state.birth;
+  LIST.forEach(function(id){
+    var lon=geoLon(id,t),s=Math.floor(lon/30)%12,inS=lon-s*30,dg=Math.floor(inS),mn=Math.floor((inS-dg)*60);
+    var e=listEls[id];
+    e.sign.textContent=(s===4?'во ':'в ')+SIGNS[s]+' '+GLYPH[s]+'\uFE0E';
+    if(isRetro(id,t)){var r=document.createElement('span');r.className='retro';r.textContent='ретро';r.title='Ретроградное движение: с Земли кажется, что планета идёт назад';e.sign.appendChild(r)}
+    e.deg.textContent=dg+'°'+('0'+mn).slice(-2)+'′';
+  });
+  refreshCard();
+}
+function refreshCard(){
+  var card=$('card'),id=state.sel;
+  if(!id||!A){card.hidden=true;return}
+  var b=BY[id],t=state.t,rows=[],earth=helio('Earth',t),p,rs,re;
+  if(id==='Sun'){p=[0,0,0]}else if(id==='Moon'){var m=moonGeo(t);p=[earth[0]+m[0],earth[1]+m[1],earth[2]+m[2]]}else p=helio(id,t);
+  rs=Math.hypot(p[0],p[1],p[2]);re=Math.hypot(p[0]-earth[0],p[1]-earth[1],p[2]-earth[2]);
+  function km(au){var k=au*AU_KM;return k>=1e9?num(k/1e9,2)+' млрд км':(k>=1e6?num(k/1e6,1)+' млн км':num(Math.round(k/1000)*1000,0)+' км')}
+  if(id!=='Sun'){
+    rows.push(['До Солнца',num(rs,2)+' а. е. · '+km(rs)]);
+    var lm=rs*499.005/60;rows.push(['Свет от Солнца идёт',lm>=90?num(lm/60,1)+' ч':num(lm,1)+' мин']);
+  }
+  if(id!=='Earth')rows.push(['До Земли',id==='Moon'?km(re):num(re,2)+' а. е. · '+km(re)]);
+  if(b.year)rows.push([id==='Moon'?'Один оборот':'Год длится',b.year]);
+  rows.push(['Диаметр',num(b.diam,0)+' км']);
+  if(b.period&&state.birth){
+    var n=(todayNoon()-parseIso(state.birth))/DAY/b.period;
+    if(n>0)rows.push(['Обороты вокруг Солнца с вашего рождения',num(n,n<10?2:1)]);
+  }
+  var html='<h2></h2><dl>';
+  rows.forEach(function(){html+='<dt></dt><dd></dd>'});
+  card.innerHTML=html+'</dl>';
+  card.querySelector('h2').textContent=b.name+', '+fmtDate(t);
+  var dts=card.querySelectorAll('dt'),dds=card.querySelectorAll('dd');
+  rows.forEach(function(r,i){dts[i].textContent=r[0];dds[i].textContent=r[1]});
+  card.hidden=false;
+}
+
+/* ---------- personal reading (always for the birth date) ---------- */
+var SIGN_NOM=['Овен','Телец','Близнецы','Рак','Лев','Дева','Весы','Скорпион','Стрелец','Козерог','Водолей','Рыбы'];
+var WEEKDAYS=['воскресенье','понедельник','вторник','среду','четверг','пятницу','субботу'];
+var READ={
+ Sun:{role:'характер',t:[
+  'Вы зажигаетесь первыми и не любите ждать. Ваша сила в смелости начать то, на что другие только решаются.',
+  'Вам важны надёжность, вкус и спокойный темп. Ваша сила в упорстве: начатое вы доводите до конца.',
+  'Вы живёте идеями, разговорами и новостями. Ваша сила в лёгкости, с которой вы учитесь и находите общий язык с кем угодно.',
+  'Вы тонко чувствуете людей и бережёте своих. Ваша сила в заботе и в умении создавать дом везде, где вы есть.',
+  'Вам нужно светить и быть на виду. Ваша сила в щедрости и в умении вдохновлять других.',
+  'Вы замечаете детали, которые другие пропускают. Ваша сила в умении наводить порядок и делать вещи по-настоящему хорошо.',
+  'Вы ищете гармонию и справедливость во всём. Ваша сила в такте и в умении договариваться.',
+  'Вы идёте вглубь и не довольствуетесь поверхностным. Ваша сила в воле и в способности начинать заново.',
+  'Вам тесно в рамках, вас тянет к новым горизонтам. Ваша сила в оптимизме и вере в лучшее.',
+  'Вы ставите цели и идёте к ним шаг за шагом. Ваша сила в дисциплине и умении играть вдолгую.',
+  'Вы думаете по-своему и цените свободу. Ваша сила в оригинальных идеях и в умении видеть будущее.',
+  'Вы чувствуете больше, чем можно объяснить словами. Ваша сила в воображении и сострадании.']},
+ Moon:{role:'эмоции',t:[
+  'Эмоции вспыхивают быстро и так же быстро проходят. Вас успокаивает движение и возможность действовать сразу.',
+  'Вам нужны уют, вкусная еда и предсказуемость. Вас успокаивает всё, что можно потрогать и чем можно насладиться.',
+  'Чувства вам проще проговорить, чем прожить молча. Вас успокаивает разговор и смена впечатлений.',
+  'Вы очень привязаны к дому и близким. Вас успокаивает чувство, что рядом свои.',
+  'Вам важны тепло и внимание. Вас успокаивает, когда вас замечают и ценят.',
+  'Вы переживаете через заботу о мелочах. Вас успокаивает порядок и понятный план.',
+  'Вам тяжело в ссоре и хорошо в согласии. Вас успокаивает красота и приятная компания.',
+  'Вы чувствуете сильно и глубоко, но редко это показываете. Вас успокаивает доверие и честность без недомолвок.',
+  'Вам нужен простор и ощущение смысла. Вас успокаивают дорога, природа и новые планы.',
+  'Вы сдержанны в чувствах и надёжны в делах. Вас успокаивает ощущение, что всё под контролем.',
+  'Вам нужна свобода даже в близости. Вас успокаивают друзья и возможность побыть собой.',
+  'Вы впитываете настроение окружающих. Вас успокаивают тишина, музыка и вода.']},
+ Mercury:{role:'ум и речь',t:[
+  'Думаете быстро и говорите прямо.','Думаете основательно и не меняете мнение без причины.','Схватываете на лету и любите обсуждать всё подряд.',
+  'Запоминаете чувствами и говорите мягко.','Говорите ярко и умеете убеждать.','Раскладываете всё по полочкам и замечаете ошибки.',
+  'Взвешиваете все стороны и подбираете слова.','Докапываетесь до сути и чувствуете недосказанное.','Мыслите масштабно и говорите то, что думаете.',
+  'Мыслите практично и говорите по делу.','Мыслите нестандартно и любите новые идеи.','Мыслите образами и доверяете интуиции.']},
+ Venus:{role:'любовь',t:[
+  'Влюбляетесь стремительно и цените искренность.','Любите нежно и верно, цените комфорт и красоту.','Вас привлекают ум и лёгкость, а скука губит чувства.',
+  'Любите заботой и ждёте душевной близости.','Любите щедро и красиво, вам важно восхищение.','Показываете любовь делами и вниманием к мелочам.',
+  'Цените красоту, романтику и равные отношения.','Любите всем сердцем и ждёте полной преданности.','Вам нужен партнёр-попутчик и свобода дышать.',
+  'Относитесь к чувствам серьёзно и цените надёжность.','У вас сначала дружба, потом любовь, и вам важна свобода.','Любите романтично и без условий.']},
+ Mars:{role:'энергия',t:[
+  'Действуете сразу и напролом.','Разгоняетесь медленно, но потом вас не остановить.','Делаете несколько дел сразу и побеждаете словом.',
+  'Действуете по настроению и горой стоите за своих.','Действуете с размахом и любите побеждать красиво.','Действуете точно и берёте качеством.',
+  'Добиваетесь своего через договорённости.','Действуете стратегически и не сдаётесь.','Вас ведут азарт и большая цель.',
+  'Действуете планомерно и выдерживаете длинную дистанцию.','Действуете по-своему и не любите, когда вам указывают.','Действуете по вдохновению и интуиции.']},
+ Jupiter:{role:'удача',t:[
+  'Удача приходит, когда вы рискуете и делаете первый шаг.','Удача приходит через терпение и умение обращаться с деньгами.','Удача приходит через знакомства, учёбу и слово.',
+  'Удача приходит через семью и заботу о других.','Удача приходит, когда вы творите и не боитесь сцены.','Удача приходит через труд и внимание к деталям.',
+  'Удача приходит через партнёрство и нужных людей.','Удача приходит в переменах и там, где другие боятся.','Удача приходит в путешествиях и учёбе.',
+  'Удача приходит через ответственность и карьеру.','Удача приходит через друзей и новые технологии.','Удача приходит через интуицию и доброту.']},
+ Saturn:{role:'главный урок',t:[
+  'Учитесь терпению и самостоятельности.','Учитесь опираться на себя, а не на вещи.','Учитесь доводить мысль до конца.',
+  'Учитесь быть себе опорой.','Учитесь проявлять себя без оглядки на оценки.','Учитесь отпускать перфекционизм.',
+  'Учитесь честным и равным отношениям.','Учитесь доверять и отпускать контроль.','Учитесь проверять веру делом.',
+  'Учитесь строить надолго и отдыхать без чувства вины.','Учитесь быть собой среди людей.','Учитесь держать границы и верить себе.']}
+};
+var ELEMENTS=[['Огонь','В вас много энергии, азарта и желания действовать.'],['Земля','В вас много практичности, терпения и надёжности.'],
+ ['Воздух','В вас много любопытства, идей и общительности.'],['Вода','В вас много чуткости, интуиции и глубины.']];
+var THEMES=['вы сами. Хорошее время начать новое и заявить о себе.','деньги и заработок. Хорошее время просить больше и копить.',
+ 'учёба, общение и короткие поездки.','дом и семья. Переезд, ремонт, тёплые отношения с близкими.','творчество, любовь и радость.',
+ 'работа и здоровье. Полезные привычки дадут результат.','партнёрство. Союзы в любви и в делах.','большие перемены и общие деньги.',
+ 'путешествия, учёба и новые горизонты.','карьера и признание.','друзья, единомышленники и большие мечты.',
+ 'отдых, завершение старых дел и восстановление сил.'];
+var WISH=['хватит смелости на главное и терпения на остальное','получится построить что-то надолго и найдётся время этим насладиться',
+ 'случатся встречи и идеи, из которых вырастет что-то большое','дома будет тепло, а близкие будут рядом',
+ 'найдётся сцена под ваш талант и те, кто будет аплодировать','всё встанет на свои места и останется время для себя',
+ 'будет равновесие и люди, с которыми легко','будут сильные решения и честные отношения',
+ 'случится путешествие, которое вы давно откладываете','вершина окажется ближе, чем казалось, и вид с неё порадует',
+ 'ваши идеи найдут своих людей','мечта обретёт форму, а интуиция не подведёт'];
+var YEAR=(function(){var n=new Date();return n.getMonth()>=9?n.getFullYear()+1:n.getFullYear()})();
+Array.prototype.forEach.call(document.querySelectorAll('.yr'),function(e){e.textContent=YEAR});
+
+function daysWord(n){var a=n%10,b=n%100;return num(n,0)+' '+(a===1&&b!==11?'день':(a>=2&&a<=4&&(b<12||b>14)?'дня':'дней'))}
+function signOf(lon){return Math.floor((((lon%360)+360)%360)/30)%12}
+function inSign(s){return (s===4?'во ':'в ')+SIGNS[s]}
+function dayMonth(t){var d=new Date(t);return d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function computeReading(){
+  var bt=parseIso(state.birth),R={bt:bt,signs:{},items:[]},w=[0,0,0,0];
+  ['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'].forEach(function(id){
+    var s=signOf(geoLon(id,bt));R.signs[id]=s;w[s%4]+=(id==='Sun'||id==='Moon')?2:1;
+    var text=READ[id].t[s];
+    if(id==='Moon'){var a=signOf(geoLon('Moon',bt-DAY/2)),b=signOf(geoLon('Moon',bt+DAY/2));
+      if(a!==b)text+=' В этот день Луна переходила из знака '+SIGN_NOM[a]+' в знак '+SIGN_NOM[b]+'. Если вы родились ближе к '+(s===a?'ночи, ваша Луна может быть '+inSign(b):'утру, ваша Луна может быть '+inSign(a))+'.'}
+    R.items.push({id:id,s:s,text:text});
+  });
+  var best=0,i;for(i=1;i<4;i++)if(w[i]>w[best])best=i;
+  if(w[R.signs.Sun%4]===w[best])best=R.signs.Sun%4;
+  R.element=best;
+  // the coming year: Jupiter's signs, day by day
+  var y0=Date.UTC(YEAR,0,1,12),y1=Date.UTC(YEAR,11,31,12),t,segs=[],s,last=null,ret={};
+  var natal={Jupiter:geoLon('Jupiter',bt),Saturn:geoLon('Saturn',bt)},prev={},old=bt<y0-5*365*DAY;
+  for(t=y0;t<=y1;t+=DAY){
+    var lj=geoLon('Jupiter',t);s=signOf(lj);
+    if(!last||last.s!==s){last={s:s,from:t,to:t};segs.push(last)}else last.to=t;
+    if(old)['Jupiter','Saturn'].forEach(function(id){
+      var d=(((id==='Jupiter'?lj:geoLon('Saturn',t))-natal[id]+540)%360)-180;
+      if(!ret[id]&&prev[id]!==undefined&&prev[id]*d<=0&&Math.abs(d)<3)ret[id]=t;
+      prev[id]=d;
+    });
+  }
+  R.segs=segs.map(function(g){
+    var when=(g.from===y0&&g.to===y1)?'весь год':(g.from===y0?'до '+dayMonth(g.to):(g.to===y1?'с '+dayMonth(g.from):'с '+dayMonth(g.from)+' по '+dayMonth(g.to)));
+    return {title:'Юпитер '+inSign(g.s)+', '+when,theme:THEMES[(g.s-R.signs.Sun+12)%12]};
+  });
+  R.ret=ret;
+  // numbers
+  var now=todayNoon(),days=Math.round((now-bt)/DAY);R.days=days;
+  if(days>0){
+    R.km=days/365.256*939.95;                                   // million km along Earth's orbit
+    R.ages=[['Mercury','Меркурии'],['Venus','Венере'],['Mars','Марсе'],['Jupiter','Юпитере'],['Saturn','Сатурне']].map(function(a){return [a[1],days/BY[a[0]].period]});
+    R.nextMars=bt+Math.ceil(days/BY.Mars.period+1e-9)*BY.Mars.period*DAY;
+    R.marsN=Math.ceil(days/BY.Mars.period+1e-9);
+    R.kDay=Math.ceil((days+1)/1000)*1000;R.kDate=bt+R.kDay*DAY;
+  }
+  var p=state.birth.split('-'),by=Date.UTC(YEAR,+p[1]-1,+p[2],12);
+  R.turns=YEAR-(+p[0]);R.bday=by;R.bdayW=WEEKDAYS[new Date(by).getUTCDay()];
+  return R;
+}
+function shareText(R){
+  var L=['Мой космический паспорт ✨','Солнце '+inSign(R.signs.Sun)+', Луна '+inSign(R.signs.Moon)+', стихия: '+ELEMENTS[R.element][0]+'.'];
+  L.push('Венера '+inSign(R.signs.Venus)+', Марс '+inSign(R.signs.Mars)+'.');
+  if(R.days>0)L.push('Я живу '+daysWord(R.days)+'. По Марсу мне '+num(R.ages[2][1],1)+', по Юпитеру '+num(R.ages[3][1],1)+'.');
+  L.push('Тема удачи на '+YEAR+' год: '+R.segs[0].theme);
+  L.push('Пусть в '+YEAR+' году '+WISH[R.signs.Sun]+' 🎄');
+  L.push('Узнать свой космический паспорт: https://newlisa2024.github.io/space-passport/');
+  L.push('Подарок от канала «Prompt Engineering: AI Guide»: https://t.me/PromptGuideElena');
+  return L.join('\n');
+}
+function renderReading(){
+  var box=$('reading');box.textContent='';
+  if(!A)return;
+  if(!state.birth){
+    box.appendChild(el('h2','','Что вы узнаете'));
+    var ul=el('ul','teaser');
+    ['Что значат ваши Солнце, Луна и планеты, простыми словами','Какая стихия у вас главная','Сколько вам лет на Марсе и Юпитере и сколько дней вы живёте','Что '+YEAR+' год обещает именно вам']
+      .forEach(function(x){ul.appendChild(el('li','',x))});
+    box.appendChild(ul);return;
+  }
+  var R=computeReading(),head=el('div');
+  head.appendChild(el('h2','','Ваш космический паспорт'));
+  head.appendChild(el('p','sub','День рождения: '+fmtDate(R.bt)));
+  box.appendChild(head);
+  var items=el('div','items');
+  R.items.forEach(function(it){
+    var d=el('div','item'),h=el('h3','',BY[it.id].name+' '+inSign(it.s)+' '+GLYPH[it.s]+'\uFE0E');
+    d.style.setProperty('--c',BY[it.id].c);h.appendChild(el('span','role',READ[it.id].role));
+    d.appendChild(h);d.appendChild(el('p','',it.text));items.appendChild(d);
+  });
+  box.appendChild(items);
+  box.appendChild(el('p','cap','Уран, Нептун и Плутон движутся медленно. Их знаки общие для целого поколения, поэтому личного описания у них нет.'));
+  var e=el('div','box');e.appendChild(el('h3','','Ваша стихия: '+ELEMENTS[R.element][0]));e.appendChild(el('p','',ELEMENTS[R.element][1]+' В этой стихии у вас больше всего планет.'));box.appendChild(e);
+
+  if(R.days>0){
+    var f=el('div','box'),dl=el('dl','facts');f.appendChild(el('h3','','Вы в цифрах'));
+    function row(a,b){dl.appendChild(el('dt','',a));dl.appendChild(el('dd','',b))}
+    row('Вы живёте',daysWord(R.days));
+    row('Пролетели вокруг Солнца вместе с Землёй',R.km>=1000?num(R.km/1000,1)+' млрд км':num(R.km,0)+' млн км');
+    R.ages.forEach(function(a){row('Ваш возраст на '+a[0],num(a[1],1))});
+    row(R.marsN+'-й день рождения по Марсу',fmtDate(R.nextMars));
+    row(num(R.kDay,0)+'-й день жизни',fmtDate(R.kDate));
+    f.appendChild(dl);box.appendChild(f);
+  }
+  var yb=el('div','box');yb.appendChild(el('h3','','Что обещает '+YEAR+' год'));
+  yb.appendChild(el('p','','В астрологии Юпитер считают планетой удачи и роста. Для вашего Солнца '+inSign(R.signs.Sun)+' он подсвечивает такие темы.'));
+  R.segs.forEach(function(g){var p=el('p');p.appendChild(el('b','',g.title+'. '));p.appendChild(document.createTextNode('Тема удачи: '+g.theme));yb.appendChild(p)});
+  if(R.ret.Jupiter)yb.appendChild(el('p','','Около '+dayMonth(R.ret.Jupiter)+' Юпитер возвращается в ту точку неба, где был при вашем рождении. Так бывает раз в 12 лет, и это считают началом нового круга удачи.'));
+  if(R.ret.Saturn)yb.appendChild(el('p','','Около '+dayMonth(R.ret.Saturn)+' Сатурн возвращается в ту точку неба, где был при вашем рождении. Так бывает раз в 29 лет, и это считают временем взрослых решений.'));
+  if(R.turns>0)yb.appendChild(el('p','','День рождения в '+YEAR+' году выпадает на '+R.bdayW+', '+dayMonth(R.bday)+'. В этот день вы завершите свой '+R.turns+'-й оборот вокруг Солнца.'));
+  box.appendChild(yb);
+  var wb=el('div','box wish');wb.appendChild(el('p','','Пусть в '+YEAR+' году '+WISH[R.signs.Sun]+'. С Новым годом!'));box.appendChild(wb);
+
+  var txt=shareText(R),btn=el('button','btn','Скопировать итог, чтобы поделиться');btn.type='button';btn.id='copy';
+  var row2=el('div','row');row2.appendChild(btn);box.appendChild(row2);
+  var from=el('p','cap','Подарок от канала '),ln=el('a','','Prompt Engineering: AI Guide');
+  ln.href='https://t.me/PromptGuideElena';ln.target='_blank';ln.rel='noopener';from.appendChild(ln);box.appendChild(from);
+  btn.addEventListener('click',function(){
+    function fallback(){var ta=$('shareText');if(!ta){ta=el('textarea');ta.id='shareText';ta.readOnly=true;ta.setAttribute('aria-label','Текст итога');box.appendChild(ta)}
+      ta.value=txt;ta.focus();ta.select();btn.textContent='Выделите текст и скопируйте'}
+    try{navigator.clipboard.writeText(txt).then(function(){btn.textContent='Скопировано';setTimeout(function(){btn.textContent='Скопировать итог, чтобы поделиться'},2000)},fallback)}catch(x){fallback()}
+  });
+}
+
+/* ---------- 3D scene ---------- */
+var T=window.THREE,stage=$('stage'),canvas=$('scene'),renderer=null,scene,camera;
+var meshes={},orbits=[],labelEls={},scaleK=0;
+var cam={theta:.9,phi:1.02,dist:150,want:150,target:null,turn:null};
+
+function sceneScale(r){return 10*Math.pow(r,-.5+.5*scaleK)}           // multiplies an AU vector; k=0 compressed, k=1 real
+function place(v,out){var r=Math.hypot(v[0],v[1],v[2])||1e-9,s=sceneScale(r);out.set(v[0]*s,v[2]*s,-v[1]*s);return out}
+function fitDist(){
+  var R=(state.real?10*30.1:10*Math.sqrt(30.1))*1.06,asp=stage.clientWidth/Math.max(1,stage.clientHeight);
+  var half=Math.tan(25*Math.PI/180)*Math.min(1,asp);
+  return R/half;
+}
+function select(id){
+  state.sel=id;
+  if(id){cam.want=Math.max(6,BY[id].size*(id==='Earth'?9:11));
+    var p=meshes[id]&&meshes[id].position;                              // come round to the sunlit side
+    if(p&&id!=='Sun')cam.turn=Math.atan2(-p.z,-p.x)+.7;
+  }else{cam.want=fitDist();cam.turn=null}
+  syncUI();refreshCard();
+}
+
+/* procedural textures: periodic value noise so the seam does not show */
+function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
+function makeNoise(seed,px,py){
+  var r=rng(seed),g=[],i;for(i=0;i<px*py;i++)g.push(r());
+  function at(x,y){return g[((y%py+py)%py)*px+((x%px+px)%px)]}
+  return function(u,v){var x=u*px,y=v*py,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
+    fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+    var a=at(x0,y0),b=at(x0+1,y0),c=at(x0,y0+1),d=at(x0+1,y0+1);
+    return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
+}
+function fbm(seed,px,py){var n1=makeNoise(seed,px,py),n2=makeNoise(seed+1,px*2,py*2),n3=makeNoise(seed+2,px*4,py*4),n4=makeNoise(seed+3,px*8,py*8);
+  return function(u,v){return (n1(u,v)*8+n2(u,v)*4+n3(u,v)*2+n4(u,v))/15}}
+function mix(a,b,k){k=k<0?0:k>1?1:k;return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
+function texture(fn){
+  var w=256,h=128,c=document.createElement('canvas');c.width=w;c.height=h;
+  var ctx=c.getContext('2d'),img=ctx.createImageData(w,h),d=img.data,x,y,p,i=0;
+  for(y=0;y<h;y++)for(x=0;x<w;x++){p=fn(x/w,y/h);d[i++]=p[0];d[i++]=p[1];d[i++]=p[2];d[i++]=255}
+  ctx.putImageData(img,0,0);var t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;return t;
+}
+function rocky(seed,dark,light){var n=fbm(seed,6,4),n2=fbm(seed+9,24,12);return function(u,v){return mix(dark,light,n(u,v)*.75+n2(u,v)*.45-.1)}}
+function banded(seed,a,b,bands,wobble){var n=fbm(seed,5,6),n2=fbm(seed+5,20,3);
+  return function(u,v){var k=.5+.5*Math.sin((v+(n(u,v)-.5)*wobble)*Math.PI*bands);return mix(a,b,k*.8+n2(u,v)*.3-.05)}}
+var TEX={
+  Sun:function(){var n=fbm(1,10,6);return function(u,v){return mix([255,150,40],[255,225,120],n(u,v)*1.4-.2)}},
+  Mercury:function(){return rocky(11,[95,90,86],[190,184,176])},
+  Venus:function(){return banded(21,[214,178,112],[240,222,170],5,.5)},
+  Earth:function(){var n=fbm(31,5,4),cl=fbm(77,7,6);return function(u,v){
+    var lat=Math.abs(v-.5)*2,h=n(u,v)+(.25-lat*.12),c;
+    c=h>.62?mix([58,118,58],[150,132,88],(h-.62)*6):mix([14,44,120],[30,92,170],h*1.4);
+    if(lat>.86)c=mix(c,[240,246,255],(lat-.86)*12);
+    var k=cl(u,v);if(k>.56)c=mix(c,[245,248,255],(k-.56)*5);
+    return c}},
+  Moon:function(){return rocky(41,[105,106,112],[205,206,212])},
+  Mars:function(){var f=rocky(51,[120,58,36],[222,122,78]);return function(u,v){var c=f(u,v),lat=Math.abs(v-.5)*2;return lat>.9?mix(c,[245,240,235],(lat-.9)*14):c}},
+  Jupiter:function(){var f=banded(61,[168,118,82],[232,210,176],13,.12);return function(u,v){
+    var c=f(u,v),dx=Math.min(Math.abs(u-.3),1-Math.abs(u-.3))/.06,dy=(v-.63)/.05,e=dx*dx+dy*dy;return e<1?mix([190,84,54],c,e*e):c}},
+  Saturn:function(){return banded(71,[196,166,112],[236,220,172],11,.06)},
+  Uranus:function(){return banded(81,[150,214,222],[182,232,236],4,.04)},
+  Neptune:function(){return banded(91,[44,72,190],[98,134,242],6,.18)},
+  Pluto:function(){return rocky(101,[120,92,74],[226,204,180])}
+};
+
+function initScene(){
+  renderer=new T.WebGLRenderer({canvas:canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0x05070f,1);
+  scene=new T.Scene();
+  camera=new T.PerspectiveCamera(50,1,.1,60000);
+  cam.target=new T.Vector3();
+  scene.add(new T.AmbientLight(0x8fa0c8,.32));
+  scene.add(new T.PointLight(0xfff1d6,1.5,0,0));
+
+  // stars
+  var r=rng(7),n=2600,pos=new Float32Array(n*3),col=new Float32Array(n*3),i,u,th,b,tint;
+  for(i=0;i<n;i++){u=r()*2-1;th=r()*Math.PI*2;var s=Math.sqrt(1-u*u);
+    pos[i*3]=20000*s*Math.cos(th);pos[i*3+1]=20000*u;pos[i*3+2]=20000*s*Math.sin(th);
+    b=.35+.65*Math.pow(r(),2.2);tint=r();
+    col[i*3]=b*(tint>.8?1:.86);col[i*3+1]=b*.9;col[i*3+2]=b*(tint<.25?1:.84)}
+  var sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(pos,3));sg.setAttribute('color',new T.BufferAttribute(col,3));
+  scene.add(new T.Points(sg,new T.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true})));
+
+  // bodies
+  BODIES.forEach(function(b){
+    var map=texture(TEX[b.id]()),mat=b.id==='Sun'?new T.MeshBasicMaterial({map:map}):new T.MeshStandardMaterial({map:map,roughness:1,metalness:0});
+    var m=new T.Mesh(new T.SphereGeometry(b.size,40,24),mat);scene.add(m);meshes[b.id]=m;
+  });
+  // sun glow
+  var gc=document.createElement('canvas');gc.width=gc.height=128;var g=gc.getContext('2d'),gr=g.createRadialGradient(64,64,10,64,64,64);
+  gr.addColorStop(0,'rgba(255,214,130,.95)');gr.addColorStop(.3,'rgba(255,170,70,.35)');gr.addColorStop(1,'rgba(255,140,40,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);
+  var glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(gc),blending:T.AdditiveBlending,depthWrite:false,transparent:true}));
+  glow.scale.set(13,13,1);scene.add(glow);
+  // Saturn's rings
+  var rc=document.createElement('canvas');rc.width=256;rc.height=1;var rx=rc.getContext('2d'),rg=rx.createLinearGradient(0,0,256,0);
+  [[0,'rgba(190,170,130,0)'],[.06,'rgba(200,180,140,.55)'],[.3,'rgba(232,214,170,.9)'],[.56,'rgba(226,206,160,.85)'],[.6,'rgba(120,105,80,.12)'],[.66,'rgba(214,196,154,.7)'],[.94,'rgba(200,182,140,.45)'],[1,'rgba(190,170,130,0)']]
+    .forEach(function(s){rg.addColorStop(s[0],s[1])});
+  rx.fillStyle=rg;rx.fillRect(0,0,256,1);
+  var inner=BY.Saturn.size*1.25,outer=BY.Saturn.size*2.3,geo=new T.RingGeometry(inner,outer,96,1),pa=geo.attributes.position,uv=geo.attributes.uv,v=new T.Vector3();
+  for(i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);uv.setXY(i,(v.length()-inner)/(outer-inner),.5)}
+  var ring=new T.Mesh(geo,new T.MeshBasicMaterial({map:new T.CanvasTexture(rc),side:T.DoubleSide,transparent:true,depthWrite:false}));
+  ring.rotation.x=Math.PI/2;meshes.Saturn.add(ring);meshes.Saturn.rotation.z=26.7*Math.PI/180;
+  meshes.Earth.rotation.z=23.4*Math.PI/180;meshes.Uranus.rotation.z=97.8*Math.PI/180;
+
+  // orbits: one full revolution sampled from the real ephemeris
+  var t0=todayNoon(),N=200;
+  BODIES.forEach(function(b){
+    if(!b.period)return;
+    var raw=[],k;for(k=0;k<N;k++)raw.push(helio(b.id,t0+k/N*b.period*DAY));
+    var geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));
+    var line=new T.LineLoop(geo,new T.LineBasicMaterial({color:new T.Color(b.c),transparent:true,opacity:b.id==='Earth'?.7:.38}));
+    line.frustumCulled=false;scene.add(line);orbits.push({raw:raw,geo:geo});
+  });
+  layoutOrbits();
+
+  // labels
+  var box=$('labels');
+  BODIES.forEach(function(b){
+    var el=document.createElement('button');el.type='button';el.className='lbl';el.dataset.id=b.id;el.style.setProperty('--c',b.c);
+    el.innerHTML='<i></i><span></span>';el.querySelector('span').textContent=b.name;
+    el.addEventListener('click',function(){select(state.sel===b.id?null:b.id)});
+    el.addEventListener('pointerdown',function(e){e.stopPropagation()});
+    box.appendChild(el);labelEls[b.id]=el;
+  });
+  resize();cam.dist=cam.want=fitDist();
+}
+var tmp=null;
+function layoutOrbits(){
+  tmp=tmp||new T.Vector3();
+  orbits.forEach(function(o){var a=o.geo.attributes.position.array,i;
+    for(i=0;i<o.raw.length;i++){place(o.raw[i],tmp);a[i*3]=tmp.x;a[i*3+1]=tmp.y;a[i*3+2]=tmp.z}
+    o.geo.attributes.position.needsUpdate=true});
+}
+function resize(){
+  if(!renderer)return;
+  var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+
+/* camera gestures */
+(function(){
+  var pts={},pinch=0;
+  function count(){return Object.keys(pts).length}
+  stage.addEventListener('pointerdown',function(e){pts[e.pointerId]=[e.clientX,e.clientY];try{stage.setPointerCapture(e.pointerId)}catch(x){}stage.classList.add('drag');pinch=0;cam.turn=null});
+  stage.addEventListener('pointermove',function(e){
+    var p=pts[e.pointerId];if(!p)return;
+    var dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
+    if(count()===1){cam.theta+=dx*.006;cam.phi=Math.min(Math.PI-.06,Math.max(.06,cam.phi-dy*.006))}
+    else if(count()===2){var k=Object.keys(pts),a=pts[k[0]],b=pts[k[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      if(pinch)zoom(pinch/d);pinch=d}
+  });
+  function up(e){delete pts[e.pointerId];pinch=0;if(!count())stage.classList.remove('drag')}
+  stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+  stage.addEventListener('wheel',function(e){e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+  function zoom(f){cam.want=Math.min(9000,Math.max(3,cam.want*f))}
+})();
+
+var vTmp=null,spin=0,LABEL_ORDER=['Earth','Jupiter','Saturn','Mars','Venus','Mercury','Uranus','Neptune','Pluto','Moon','Sun'];
+function updateBodies(){
+  var t=state.t,earth=helio('Earth',t);
+  BODIES.forEach(function(b){
+    var m=meshes[b.id];
+    if(b.id==='Sun'){m.position.set(0,0,0)}
+    else if(b.id==='Moon'){
+      var g=moonGeo(t),r=Math.hypot(g[0],g[1],g[2]);place(earth,m.position);
+      m.position.x+=g[0]/r*1.5;m.position.y+=g[2]/r*1.5;m.position.z+=-g[1]/r*1.5;
+    }else place(b.id==='Earth'?earth:helio(b.id,t),m.position);
+    m.rotation.y=spin*(b.id==='Sun'?.15:b.id==='Venus'?-.1:.5);
+  });
+}
+function frame(dt){
+  if(!renderer)return;
+  if(state.playing){
+    state.t+=state.dir*state.speed*DAY*dt;
+    if(state.t<MIN_T||state.t>MAX_T){state.t=Math.min(MAX_T,Math.max(MIN_T,state.t));state.playing=false;syncUI()}
+    refreshList(false);
+  }
+  spin+=dt;
+  var k=state.real?1:0;
+  if(scaleK!==k){scaleK+=(k-scaleK)*Math.min(1,dt*5);if(Math.abs(k-scaleK)<.002)scaleK=k;layoutOrbits()}
+  updateBodies();
+  // camera
+  vTmp=vTmp||new T.Vector3();
+  if(state.sel)vTmp.copy(meshes[state.sel].position);else vTmp.set(0,0,0);
+  var e=Math.min(1,dt*6);cam.target.lerp(vTmp,e);
+  if(cam.turn!==null){var da=((cam.turn-cam.theta)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;cam.theta+=da*e;if(Math.abs(da)<.002)cam.turn=null}cam.dist+=(cam.want-cam.dist)*e;
+  var sp=Math.sin(cam.phi);
+  camera.position.set(cam.target.x+cam.dist*sp*Math.cos(cam.theta),cam.target.y+cam.dist*Math.cos(cam.phi),cam.target.z+cam.dist*sp*Math.sin(cam.theta));
+  camera.lookAt(cam.target);camera.updateMatrixWorld();
+  renderer.render(scene,camera);
+  // labels
+  var w=stage.clientWidth,h=stage.clientHeight,px=(h/2)/Math.tan(25*Math.PI/180),ex=0,ey=0,placed=[];
+  LABEL_ORDER.slice().sort(function(a,b){return (b===state.sel)-(a===state.sel)}).forEach(function(id){var b=BY[id];
+    var el=labelEls[b.id],m=meshes[b.id];vTmp.copy(m.position);
+    var d=vTmp.distanceTo(camera.position);vTmp.project(camera);
+    var x=(vTmp.x*.5+.5)*w,y=(-vTmp.y*.5+.5)*h,rad=b.size/d*px,show=vTmp.z<1&&x>-40&&x<w+40&&y>-20&&y<h+20;
+    if(b.id==='Earth'){ex=x;ey=y}
+    if(b.id==='Moon'&&Math.hypot(x-ex,y-ey)<16)show=false;
+    el.style.display=show?'':'none';
+    if(show){var big=rad>5,lx=x+(big?rad*.75:0),ly=y-(big?rad*.75:0),bw=b.name.length*7.4+18,clash=false,i,q;
+      for(i=0;i<placed.length;i++){q=placed[i];if(lx<q[0]+q[2]&&lx+bw>q[0]&&Math.abs(ly-q[1])<15){clash=true;break}}
+      if(!clash)placed.push([lx,ly,bw]);
+      el.classList.toggle('nodot',big);el.classList.toggle('notext',clash);
+      el.style.transform='translate('+lx.toFixed(1)+'px,'+ly.toFixed(1)+'px)'}
+  });
+}
+
+/* ---------- boot ---------- */
+function start(saved){
+  if(!A){showErr('Не загрузилась библиотека расчётов. Проверьте интернет и обновите страницу.');return}
+  var fromHash=/^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash||'');
+  if(saved&&typeof saved==='object'&&saved.t){
+    ['t','playing','dir','speed','real','sel'].forEach(function(k){if(k in saved)state[k]=saved[k]});
+    if(saved.birth)setBirth(saved.birth,false);
+    if(Array.isArray(saved.f)){state.f=saved.f;$('bd').value=saved.f[0];$('bm').value=saved.f[1];$('by').value=saved.f[2]}
+    if(state.sel&&!BY[state.sel])state.sel=null;
+  }else if(fromHash)setBirth(fromHash[1],true);
+  try{if(!T)throw 0;initScene()}catch(e){renderer=null;canvas.style.display='none';$('labels').style.display='none';$('hint').style.display='none';$('fail').style.display='flex'}
+  if(renderer&&state.sel)cam.dist=cam.want=Math.max(6,BY[state.sel].size*11);
+  syncUI();refreshList(true);renderReading();
+  window.addEventListener('hashchange',function(){var m=/^#d-(\d{4}-\d{2}-\d{2})$/.exec(location.hash||'');
+    if(m&&m[1]!==state.birth&&setBirth(m[1],true)){syncUI();refreshList(true);renderReading()}});
+  if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
+  window.solar={state:state,frame:frame,cam:cam};
+  if(renderer&&!window.__solarManual){
+    var last=performance.now();
+    (function loop(now){var dt=Math.min(.1,(now-last)/1000);last=now;frame(dt);requestAnimationFrame(loop)})(last);
+  }
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return {birth:state.birth,t:state.t,playing:state.playing,dir:state.dir,speed:state.speed,real:state.real,sel:state.sel,f:state.f}});
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+})();
+</script>
+</body>
+</html>
