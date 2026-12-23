@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Подарок-вселенная</title>
+<meta name="description" content="Небо того самого дня и галактика, которая пульсирует под ваш голос. Подарок, который отправляют ссылкой или роликом.">
+<meta property="og:title" content="Подарок-вселенная">
+<meta property="og:description" content="Небо того самого дня и галактика, которая пульсирует под голос.">
+<meta property="og:image" content="https://newlisa2024.github.io/space-passport/gift/og.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05070f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Звёздное небо и галактика"></canvas>
+<div id="fade"></div>
+
+<div id="hud" hidden>
+  <div class="cap">
+    <h1 id="capTitle"></h1>
+    <p id="capSub"></p>
+    <p id="capInfo"></p>
+  </div>
+  <p id="capMsg"></p>
+  <div id="bar" hidden>
+    <div class="seg" role="group" aria-label="Что показать">
+      <button type="button" id="toSky">Небо того дня</button>
+      <button type="button" id="toGalaxy">Галактика</button>
+    </div>
+    <div class="row" id="actions"></div>
+    <p class="hint" id="barHint"></p>
+  </div>
+</div>
+
+<section id="gate" class="card center" hidden>
+  <p class="eyebrow">Подарок-вселенная</p>
+  <h2 id="gateTitle"></h2>
+  <p id="gateFrom" class="muted"></p>
+  <button type="button" class="primary" id="openGift">Открыть подарок</button>
+</section>
+
+<section id="make" class="card" hidden>
+  <p class="eyebrow">Подарок-вселенная</p>
+  <h2>Подарите небо того самого дня</h2>
+  <p class="muted">День знакомства, свадьбы, рождения. Покажем, как стояли звёзды и планеты в ту минуту, и соберём галактику, которая пульсирует под ваш голос.</p>
+  <form id="form" novalidate>
+    <div class="two">
+      <label>Кому<input id="fTo" maxlength="30" placeholder="Аня" autocomplete="off"></label>
+      <label>От кого<input id="fFrom" maxlength="30" placeholder="Миша" autocomplete="off"></label>
+    </div>
+    <div class="two">
+      <label>Дата<input id="fDate" type="date" min="1900-01-01" max="2100-12-31" required></label>
+      <label>Время<input id="fTime" type="time" value="21:00" required></label>
+    </div>
+    <label>Город
+      <input id="fCity" placeholder="Начните писать: Москва" autocomplete="off" aria-describedby="cityState">
+    </label>
+    <div id="cityList" class="suggest" hidden></div>
+    <p id="cityState" class="hint"></p>
+    <label>Слова для подарка
+      <textarea id="fMsg" maxlength="160" rows="2" placeholder="В этот вечер всё началось"></textarea>
+    </label>
+    <div class="voice">
+      <p class="lbl">Голос</p>
+      <div class="row">
+        <button type="button" id="recBtn">Записать голос</button>
+        <label class="filebtn">Выбрать запись<input id="fAudio" type="file" accept="audio/*" hidden></label>
+        <button type="button" id="voiceDel" hidden>Убрать</button>
+      </div>
+      <p id="voiceState" class="hint">До 30 секунд. Запись остаётся на вашем устройстве и попадает только в ролик.</p>
+    </div>
+    <p id="formErr" class="err" role="alert" hidden></p>
+    <button type="submit" class="primary">Посмотреть подарок</button>
+  </form>
+</section>
+
+<section id="result" class="card center" hidden>
+  <h2 id="resTitle">Ролик готов</h2>
+  <video id="resVideo" controls playsinline></video>
+  <div class="row">
+    <a id="resSave" class="btn primary" download>Скачать</a>
+    <button type="button" id="resShare" hidden>Отправить</button>
+    <button type="button" id="resClose">Закрыть</button>
+  </div>
+  <p id="resHint" class="hint"></p>
+</section>
+
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/astronomy.browser.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
