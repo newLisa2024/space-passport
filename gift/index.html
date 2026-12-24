@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://newlisa2024.github.io/space-passport/gift/og.png">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#05070f">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="stage" aria-label="Звёздное небо и галактика"></canvas>
@@ -47,9 +47,10 @@
   <p class="muted">Выберите важный день. Получатель увидит, какими были звёзды и планеты над тем местом в ту минуту, а потом ваше пожелание и галактику, которая оживает от вашего голоса.</p>
   <form id="form" novalidate>
     <div class="two">
-      <label>Кому<input id="fTo" maxlength="30" placeholder="Аня или Оля и Костя" autocomplete="off"></label>
-      <label>От кого<input id="fFrom" maxlength="30" placeholder="Миша" autocomplete="off"></label>
+      <label>Имя получателя<input id="fTo" maxlength="30" placeholder="Аня" autocomplete="off"></label>
+      <label>Ваше имя<input id="fFrom" maxlength="30" placeholder="Миша" autocomplete="off"></label>
     </div>
+    <p id="namePreview" class="hint preview"></p>
     <label class="check"><input id="fMany" type="checkbox"> Подарок для двоих или нескольких человек</label>
     <label>Какой это день
       <select id="fEvent">
@@ -98,8 +99,9 @@
   <p id="resHint" class="hint"></p>
 </section>
 
+<!-- При каждой правке app.js или style.css увеличивайте число после ?v=, иначе браузеры покажут старую версию -->
 <script src="../vendor/three.min.js"></script>
 <script src="../vendor/astronomy.browser.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
