@@ -43,6 +43,7 @@ function rng(seed) { seed = seed >>> 0; return function () { seed = (seed * 1664
 function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r() * 0.999999)) * Math.cos(6.283185 * r()); }
 function norm(s) { return String(s).toLowerCase().replace(/ё/g, 'е').trim(); }
 function clean(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n); }
+function looksMany(name) { return /(\sи\s|,|&|\+)/i.test(String(name || '')); }   // два имени через «и» или запятую
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 
 function tzOffset(ms, tz) {
@@ -72,7 +73,7 @@ function decodeGift(str) {
     if (!isFinite(utc) || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
     var year = new Date(utc).getUTCFullYear();
     if (!(year >= 1899 && year <= 2101)) return null;
-    return { ev: o.e >= 0 && o.e < EVENTS.length ? Math.floor(o.e) : 0, many: o.p === 1, to: clean(o.t, 30), from: clean(o.f, 30), msg: clean(o.m, MAX_MSG), utc: utc, dateText: clean(o.d, 40),
+    return { ev: o.e >= 0 && o.e < EVENTS.length ? Math.floor(o.e) : 0, many: o.p === 1 || (o.p === undefined && looksMany(o.t)), to: clean(o.t, 30), from: clean(o.f, 30), msg: clean(o.m, MAX_MSG), utc: utc, dateText: clean(o.d, 40),
       iso: /^\d{4}-\d{2}-\d{2}$/.test(o.i) ? o.i : '', city: clean(o.c, 60), lat: lat, lon: lon };
   } catch (e) { return null; }
 }
@@ -551,7 +552,7 @@ function buildActions() {
 function formError(msg) { var e = $('formErr'); e.textContent = msg; e.hidden = !msg; }
 function loadCities() {
   $('cityState').textContent = 'Загружаем список городов…';
-  fetch('data/cities.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+  fetch('data/cities.json?v=1').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
     cities = d.cities; zones = d.zones; $('cityState').textContent = '';
     try { regionNames = new Intl.DisplayNames(['ru'], { type: 'region' }); } catch (e) {}
     cities.forEach(function (c) { c.push(norm(c[0]), norm(c[1])); });
@@ -596,7 +597,7 @@ function openGift() {
   }).catch(function () { formError('Не удалось загрузить каталог звёзд. Проверьте интернет и попробуйте ещё раз.'); $('gateFrom').textContent = 'Не удалось загрузить каталог звёзд. Обновите страницу.'; });
 }
 var skyData = null;
-function loadSky() { return skyData ? Promise.resolve(skyData) : fetch('data/sky.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { skyData = d; return d; }); }
+function loadSky() { return skyData ? Promise.resolve(skyData) : fetch('data/sky.json?v=1').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { skyData = d; return d; }); }
 
 /* ---------- запись голоса ---------- */
 var manyTouched = false;
@@ -669,8 +670,14 @@ function start() {
   $('fCity').addEventListener('input', function () { if (picked && norm(picked[0]) !== norm($('fCity').value)) { picked = null; $('cityState').textContent = ''; } suggest(); });
   $('form').addEventListener('submit', function (e) { e.preventDefault(); var ev = e; ready.then(function () { submit(ev); }); });
   // два имени через «и» или запятую: сами отмечаем, что подарок для двоих
-  $('fTo').addEventListener('input', function () { if (!manyTouched) $('fMany').checked = /(\sи\s|,|&|\+)/i.test($('fTo').value); });
-  $('fMany').addEventListener('change', function () { manyTouched = true; });
+  function preview() {
+    var to = clean($('fTo').value, 30), from = clean($('fFrom').value, 30);
+    if (!manyTouched) $('fMany').checked = looksMany(to);
+    $('namePreview').textContent = 'Так будет написано в подарке: «' + (to || 'Аня') + ', это ' + ($('fMany').checked ? 'ваша' : 'твоя') + ' вселенная. С любовью, ' + (from || 'Миша') + '»';
+  }
+  $('fTo').addEventListener('input', preview); $('fFrom').addEventListener('input', preview);
+  $('fMany').addEventListener('change', function () { manyTouched = true; preview(); });
+  preview();
   $('recBtn').addEventListener('click', toggleMic);
   function count() { $('msgCount').textContent = $('fMsg').value.length + ' из ' + MAX_MSG; }
   $('fMsg').addEventListener('input', count); count();
