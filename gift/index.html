@@ -47,14 +47,15 @@
   <p class="muted">Выберите важный день. Получатель увидит, какими были звёзды и планеты над тем местом в ту минуту, а потом ваше пожелание и галактику, которая оживает от вашего голоса.</p>
   <form id="form" novalidate>
     <div class="two">
-      <label>Кому<input id="fTo" maxlength="30" placeholder="Аня" autocomplete="off"></label>
+      <label>Кому<input id="fTo" maxlength="30" placeholder="Аня или Оля и Костя" autocomplete="off"></label>
       <label>От кого<input id="fFrom" maxlength="30" placeholder="Миша" autocomplete="off"></label>
     </div>
+    <label class="check"><input id="fMany" type="checkbox"> Подарок для двоих или нескольких человек</label>
     <label>Какой это день
       <select id="fEvent">
         <option value="1">День рождения того, кому дарите</option>
-        <option value="2">День нашей встречи</option>
-        <option value="3">День нашей свадьбы</option>
+        <option value="2">День встречи</option>
+        <option value="3">День свадьбы</option>
         <option value="0">Другой важный день</option>
       </select>
     </label>

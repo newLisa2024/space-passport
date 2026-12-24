@@ -10,6 +10,7 @@ var DEG = Math.PI / 180, R = 100;
 var SITE = 'newlisa2024.github.io/space-passport/gift';
 var MAX_VOICE = 60, MAX_MSG = 600, SKY_TIME = 8.5;
 var EVENTS = ['Небо того самого дня', 'Небо в минуту твоего рождения', 'Небо в день нашей встречи', 'Небо в день нашей свадьбы'];
+var EVENTS_MANY = ['Небо того самого дня', 'Небо в минуту вашего рождения', 'Небо в день вашей встречи', 'Небо в день вашей свадьбы'];   // подарок для двоих
 var PLANETS = [
   { id: 'Sun', name: 'Солнце', color: '#ffd27a', size: 13 },
   { id: 'Moon', name: 'Луна', color: '#dfe6ff', size: 8 },
@@ -57,7 +58,7 @@ function zonedToUtc(y, mo, d, h, mi, tz) {
 }
 
 function encodeGift(g) {
-  var o = { v: 1, e: g.ev, t: g.to, f: g.from, m: g.msg, u: Math.round(g.utc / 60000), d: g.dateText, i: g.iso, c: g.city, a: g.lat, o: g.lon };
+  var o = { v: 1, e: g.ev, p: g.many ? 1 : 0, t: g.to, f: g.from, m: g.msg, u: Math.round(g.utc / 60000), d: g.dateText, i: g.iso, c: g.city, a: g.lat, o: g.lon };
   var bytes = new TextEncoder().encode(JSON.stringify(o)), s = '';
   for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -71,7 +72,7 @@ function decodeGift(str) {
     if (!isFinite(utc) || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
     var year = new Date(utc).getUTCFullYear();
     if (!(year >= 1899 && year <= 2101)) return null;
-    return { ev: o.e >= 0 && o.e < EVENTS.length ? Math.floor(o.e) : 0, to: clean(o.t, 30), from: clean(o.f, 30), msg: clean(o.m, MAX_MSG), utc: utc, dateText: clean(o.d, 40),
+    return { ev: o.e >= 0 && o.e < EVENTS.length ? Math.floor(o.e) : 0, many: o.p === 1, to: clean(o.t, 30), from: clean(o.f, 30), msg: clean(o.m, MAX_MSG), utc: utc, dateText: clean(o.d, 40),
       iso: /^\d{4}-\d{2}-\d{2}$/.test(o.i) ? o.i : '', city: clean(o.c, 60), lat: lat, lon: lon };
   } catch (e) { return null; }
 }
@@ -233,8 +234,8 @@ function buildSky(data) {
     (pl.length ? (pl.length > 1 ? ', на небе были ' : ', на небе был ') + listWords(pl) : '') + '.';
   if (sunAlt > -6) info += ' Было светло, и звёзды прятались за светом дня.';
   info += ' Такой рисунок неба бывает один раз.';
-  skyCap = { title: EVENTS[gift.ev] || EVENTS[0], sub: (gift.city ? gift.city + ', ' : '') + gift.dateText, info: info, msg: '' };
-  galCap = { title: (gift.to ? gift.to + ', это ' : 'Это ') + 'твоя вселенная', sub: gift.from ? 'С любовью, ' + gift.from : '',
+  skyCap = { title: (gift.many ? EVENTS_MANY : EVENTS)[gift.ev] || EVENTS[0], sub: (gift.city ? gift.city + ', ' : '') + gift.dateText, info: info, msg: '' };
+  galCap = { title: (gift.to ? gift.to + ', это ' : 'Это ') + (gift.many ? 'ваша' : 'твоя') + ' вселенная', sub: gift.from ? 'С любовью, ' + gift.from : '',
     info: voice ? 'Галактика оживает от голоса: каждое слово расходится по ней волной' : '', msg: '' };
   chunks = splitMsg(gift.msg); idleDur = chunks.map(function (c) { return Math.max(3, c.length / 15); });
 }
@@ -562,7 +563,8 @@ function suggest() {
   var box = $('cityList'), q = norm($('fCity').value); box.textContent = '';
   if (!cities || q.length < 2 || (picked && norm(picked[0]) === q)) { box.hidden = true; return; }
   var found = [], i;
-  for (i = 0; i < cities.length && found.length < 6; i++) if (cities[i][6].indexOf(q) === 0 || cities[i][7].indexOf(q) === 0) found.push(cities[i]);
+  for (i = 0; i < cities.length && found.length < 6; i++) if (cities[i][6] === q || cities[i][7] === q) found.push(cities[i]);      // точное название первым
+  for (i = 0; i < cities.length && found.length < 6; i++) if (found.indexOf(cities[i]) < 0 && (cities[i][6].indexOf(q) === 0 || cities[i][7].indexOf(q) === 0)) found.push(cities[i]);
   for (i = 0; i < cities.length && found.length < 6; i++) if (found.indexOf(cities[i]) < 0 && (cities[i][6].indexOf(q) > 0 || cities[i][7].indexOf(q) > 0)) found.push(cities[i]);
   found.forEach(function (c) {
     var b = document.createElement('button'), s = document.createElement('small'); b.type = 'button';
@@ -582,7 +584,7 @@ function submit(e) {
   if (!picked || norm(picked[0]) !== norm($('fCity').value)) return formError('Выберите город из списка подсказок.');
   var utc; try { utc = zonedToUtc(+d[1], +d[2], +d[3], +t[1], +t[2], zones[picked[5]]); } catch (x) { utc = Date.UTC(+d[1], +d[2] - 1, +d[3], +t[1], +t[2]) - picked[4] / 15 * 3600000; }
   formError('');
-  gift = { to: clean($('fTo').value, 30), from: clean($('fFrom').value, 30), msg: clean($('fMsg').value, MAX_MSG), ev: +$('fEvent').value || 0, utc: utc,
+  gift = { to: clean($('fTo').value, 30), from: clean($('fFrom').value, 30), msg: clean($('fMsg').value, MAX_MSG), ev: +$('fEvent').value || 0, many: $('fMany').checked, utc: utc,
     dateText: (+d[3]) + ' ' + MONTHS[+d[2] - 1] + ' ' + d[1] + ', ' + t[1] + ':' + t[2], iso: d[0], city: picked[0], lat: picked[3], lon: picked[4] };
   ensureAudio();
   openGift();
@@ -597,6 +599,7 @@ var skyData = null;
 function loadSky() { return skyData ? Promise.resolve(skyData) : fetch('data/sky.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { skyData = d; return d; }); }
 
 /* ---------- запись голоса ---------- */
+var manyTouched = false;
 var mic = { rec: null, stream: null, chunks: [], timer: 0, t0: 0 };
 var VOICE_HINT = 'Прочитайте вслух своё пожелание: в подарке прозвучит именно эта запись, ваш живой голос. Слова появятся перед глазами, когда начнётся запись. До 60 секунд. Голос остаётся на вашем устройстве и попадает только в ролик.';
 function voiceState(msg) { $('voiceState').textContent = msg; }
@@ -652,7 +655,7 @@ function start() {
 
   if (g) {
     isMaker = false; gift = g; fade = 0.55;
-    $('gateTitle').textContent = (g.to ? g.to + ', для тебя' : 'Для тебя') + ' подарок';
+    $('gateTitle').textContent = (g.to ? g.to + ', для ' : 'Для ') + (g.many ? 'вас' : 'тебя') + ' подарок';
     $('gateFrom').textContent = g.from ? 'С любовью, ' + g.from : 'Небо одного особенного дня';
     $('gate').hidden = false;
     $('openGift').addEventListener('click', function () { ensureAudio(); ready.then(openGift); });
@@ -665,6 +668,9 @@ function start() {
   loadCities();
   $('fCity').addEventListener('input', function () { if (picked && norm(picked[0]) !== norm($('fCity').value)) { picked = null; $('cityState').textContent = ''; } suggest(); });
   $('form').addEventListener('submit', function (e) { e.preventDefault(); var ev = e; ready.then(function () { submit(ev); }); });
+  // два имени через «и» или запятую: сами отмечаем, что подарок для двоих
+  $('fTo').addEventListener('input', function () { if (!manyTouched) $('fMany').checked = /(\sи\s|,|&|\+)/i.test($('fTo').value); });
+  $('fMany').addEventListener('change', function () { manyTouched = true; });
   $('recBtn').addEventListener('click', toggleMic);
   function count() { $('msgCount').textContent = $('fMsg').value.length + ' из ' + MAX_MSG; }
   $('fMsg').addEventListener('input', count); count();
