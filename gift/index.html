@@ -15,6 +15,7 @@
 <body>
 <canvas id="stage" aria-label="Звёздное небо и галактика"></canvas>
 <div id="fade"></div>
+<p id="recNote" hidden>Записываем ролик. Не закрывайте и не сворачивайте вкладку.</p>
 
 <div id="hud" hidden>
   <div class="cap">
@@ -43,12 +44,20 @@
 <section id="make" class="card" hidden>
   <p class="eyebrow">Подарок-вселенная</p>
   <h2>Подарите небо того самого дня</h2>
-  <p class="muted">День знакомства, свадьбы, рождения. Покажем, как стояли звёзды и планеты в ту минуту, и соберём галактику, которая пульсирует под ваш голос.</p>
+  <p class="muted">Выберите важный день. Получатель увидит, какими были звёзды и планеты над тем местом в ту минуту, а потом ваше пожелание и галактику, которая оживает от вашего голоса.</p>
   <form id="form" novalidate>
     <div class="two">
       <label>Кому<input id="fTo" maxlength="30" placeholder="Аня" autocomplete="off"></label>
       <label>От кого<input id="fFrom" maxlength="30" placeholder="Миша" autocomplete="off"></label>
     </div>
+    <label>Какой это день
+      <select id="fEvent">
+        <option value="1">День рождения того, кому дарите</option>
+        <option value="2">День нашей встречи</option>
+        <option value="3">День нашей свадьбы</option>
+        <option value="0">Другой важный день</option>
+      </select>
+    </label>
     <div class="two">
       <label>Дата<input id="fDate" type="date" min="1900-01-01" max="2100-12-31" required></label>
       <label>Время<input id="fTime" type="time" value="21:00" required></label>
@@ -58,17 +67,19 @@
     </label>
     <div id="cityList" class="suggest" hidden></div>
     <p id="cityState" class="hint"></p>
-    <label>Слова для подарка
-      <textarea id="fMsg" maxlength="160" rows="2" placeholder="В этот вечер всё началось"></textarea>
+    <label>Пожелание
+      <textarea id="fMsg" maxlength="600" rows="5" placeholder="Напишите всё, что хочется сказать. В подарке слова будут появляться по одной фразе."></textarea>
     </label>
+    <p id="msgCount" class="hint count"></p>
     <div class="voice">
-      <p class="lbl">Голос</p>
+      <p class="lbl">Ваш голос</p>
       <div class="row">
         <button type="button" id="recBtn">Записать голос</button>
         <label class="filebtn">Выбрать запись<input id="fAudio" type="file" accept="audio/*" hidden></label>
         <button type="button" id="voiceDel" hidden>Убрать</button>
       </div>
-      <p id="voiceState" class="hint">До 30 секунд. Запись остаётся на вашем устройстве и попадает только в ролик.</p>
+      <div id="readBox" hidden><p class="lbl">Читайте вслух. В подарке прозвучит именно эта запись</p><p id="readText"></p></div>
+      <p id="voiceState" class="hint">Прочитайте вслух своё пожелание: в подарке прозвучит именно эта запись, ваш живой голос. Слова появятся перед глазами, когда начнётся запись. До 60 секунд. Голос остаётся на вашем устройстве и попадает только в ролик.</p>
     </div>
     <p id="formErr" class="err" role="alert" hidden></p>
     <button type="submit" class="primary">Посмотреть подарок</button>
