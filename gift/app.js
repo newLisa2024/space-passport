@@ -8,7 +8,8 @@ var $ = function (id) { return document.getElementById(id); };
 var MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 var DEG = Math.PI / 180, R = 100;
 var SITE = 'newlisa2024.github.io/space-passport/gift';
-var MAX_VOICE = 30, SKY_TIME = 6.5;
+var MAX_VOICE = 60, MAX_MSG = 600, SKY_TIME = 8.5;
+var EVENTS = ['Небо того самого дня', 'Небо в минуту твоего рождения', 'Небо в день нашей встречи', 'Небо в день нашей свадьбы'];
 var PLANETS = [
   { id: 'Sun', name: 'Солнце', color: '#ffd27a', size: 13 },
   { id: 'Moon', name: 'Луна', color: '#dfe6ff', size: 8 },
@@ -24,8 +25,10 @@ var voice = null;           // AudioBuffer
 var isMaker = true;
 var mode = 'galaxy', fade = 1, clock = 0;
 var cap = { title: '', sub: '', info: '', msg: '', a: 0, am: 0 };
+var chunks = [], idleDur = [];   // пожелание по частям и сколько секунд держать каждую без голоса
 var skyCap = null, galCap = null;
-var show = null;            // {t, end, rec, voiceOn}
+var show = null;            // {t, end, rec, voiceOn, dur}
+var idleT0 = 0;
 var renderer, skyScene, skyCam, galScene, galCam, sky = null, gal = null;
 var look = { yaw: 180, pitch: 32, fov: 75 }, orbit = { az: 0.6, el: 0.5, dist: 10.5 };
 var audio = { ctx: null, analyser: null, src: null, buf: null, level: 0, peak: 0.1, recDest: null };
@@ -54,7 +57,7 @@ function zonedToUtc(y, mo, d, h, mi, tz) {
 }
 
 function encodeGift(g) {
-  var o = { v: 1, t: g.to, f: g.from, m: g.msg, u: Math.round(g.utc / 60000), d: g.dateText, i: g.iso, c: g.city, a: g.lat, o: g.lon };
+  var o = { v: 1, e: g.ev, t: g.to, f: g.from, m: g.msg, u: Math.round(g.utc / 60000), d: g.dateText, i: g.iso, c: g.city, a: g.lat, o: g.lon };
   var bytes = new TextEncoder().encode(JSON.stringify(o)), s = '';
   for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -68,7 +71,7 @@ function decodeGift(str) {
     if (!isFinite(utc) || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
     var year = new Date(utc).getUTCFullYear();
     if (!(year >= 1899 && year <= 2101)) return null;
-    return { to: clean(o.t, 30), from: clean(o.f, 30), msg: clean(o.m, 160), utc: utc, dateText: clean(o.d, 40),
+    return { ev: o.e >= 0 && o.e < EVENTS.length ? Math.floor(o.e) : 0, to: clean(o.t, 30), from: clean(o.f, 30), msg: clean(o.m, MAX_MSG), utc: utc, dateText: clean(o.d, 40),
       iso: /^\d{4}-\d{2}-\d{2}$/.test(o.i) ? o.i : '', city: clean(o.c, 60), lat: lat, lon: lon };
   } catch (e) { return null; }
 }
@@ -109,15 +112,31 @@ function horizonMaker(date, lat, lon) {
     return [-cd * Math.sin(H), sd * sf + cd * Math.cos(H) * cf, sd * cf - cd * Math.cos(H) * sf];
   };
 }
-function moonWord(angle) {
-  if (angle < 10 || angle > 350) return 'новолуние';
-  if (angle < 80) return 'растущий серп';
-  if (angle < 100) return 'первая четверть';
-  if (angle < 170) return 'растущая Луна';
-  if (angle < 190) return 'полнолуние';
-  if (angle < 260) return 'убывающая Луна';
-  if (angle < 280) return 'последняя четверть';
-  return 'убывающий серп';
+function moonPhrase(angle, up) {
+  var w;
+  if (angle < 10 || angle > 350) return 'Было новолуние, Луна пряталась';
+  if (angle < 80) w = 'тонкий растущий месяц';
+  else if (angle < 100) w = 'ровно половина растущей Луны';
+  else if (angle < 168) w = 'почти полная растущая Луна';
+  else if (angle < 192) w = 'полная Луна';
+  else if (angle < 260) w = 'почти полная убывающая Луна';
+  else if (angle < 280) w = 'ровно половина убывающей Луны';
+  else w = 'тонкий убывающий месяц';
+  return up ? 'Светила ' + w : 'Под горизонтом ждала своего часа ' + w;
+}
+function listWords(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' и ' + a[a.length - 1]; }
+// делит пожелание на части примерно по 110 знаков, по границам предложений
+function splitMsg(text) {
+  var out = [], cur = '';
+  function push() { if (cur.trim()) out.push(cur.trim()); cur = ''; }
+  (String(text).replace(/\s+/g, ' ').match(/[^.!?…]+[.!?…]*\s*/g) || []).forEach(function (sent) {
+    if (cur && (cur + sent).length > 115) push();
+    if (sent.length <= 115) { cur += sent; return; }
+    push(); var lim = Math.ceil(sent.length / Math.ceil(sent.length / 110)) + 8;      // длинное предложение делим на равные части
+    sent.trim().split(' ').forEach(function (w) { if (cur && (cur + ' ' + w).length > lim) push(); cur += (cur ? ' ' : '') + w; });
+    push();
+  });
+  push(); return out;
 }
 var starVS = 'attribute float aSize;attribute vec3 aColor;attribute float aSeed;uniform float uPx;uniform float uTime;varying vec3 vC;' +
   'void main(){vC=aColor*(0.86+0.14*sin(uTime*2.6+aSeed*40.0));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_PointSize=max(1.4,aSize*uPx);}';
@@ -209,13 +228,15 @@ function buildSky(data) {
   sky = { group: group, stars: mat };
   look.yaw = best ? best.az : 180; look.pitch = best ? clamp(best.alt + 16, 34, 62) : 38;
 
-  var ang2 = A.MoonPhase(date), fr = Math.round(A.Illumination(A.Body.Moon, date).phase_fraction * 100);
-  var info = 'Луна: ' + moonWord(ang2) + ', освещена на ' + fr + '%' + (moonUp ? '' : ', под горизонтом');
   var pl = up.filter(function (n) { return n !== 'Луна'; });
-  if (pl.length) info += '. На небе: ' + pl.join(', ');
-  if (sunAlt > -6) info += '. Солнце ещё светило, но звёзды стояли именно так';
-  skyCap = { title: 'Небо в ту самую минуту', sub: (gift.city ? gift.city + ', ' : '') + gift.dateText, info: info, msg: '' };
-  galCap = { title: (gift.to ? gift.to + ', это ' : 'Это ') + 'твоя вселенная', sub: gift.from ? 'С любовью, ' + gift.from : '', info: '', msg: gift.msg };
+  var info = 'Именно так стояли звёзды над этим местом в ту минуту. ' + moonPhrase(A.MoonPhase(date), moonUp) +
+    (pl.length ? (pl.length > 1 ? ', на небе были ' : ', на небе был ') + listWords(pl) : '') + '.';
+  if (sunAlt > -6) info += ' Было светло, и звёзды прятались за светом дня.';
+  info += ' Такой рисунок неба бывает один раз.';
+  skyCap = { title: EVENTS[gift.ev] || EVENTS[0], sub: (gift.city ? gift.city + ', ' : '') + gift.dateText, info: info, msg: '' };
+  galCap = { title: (gift.to ? gift.to + ', это ' : 'Это ') + 'твоя вселенная', sub: gift.from ? 'С любовью, ' + gift.from : '',
+    info: voice ? 'Галактика оживает от голоса: каждое слово расходится по ней волной' : '', msg: '' };
+  chunks = splitMsg(gift.msg); idleDur = chunks.map(function (c) { return Math.max(3, c.length / 15); });
 }
 
 /* ---------- галактика ---------- */
@@ -345,12 +366,25 @@ function setAspect(a) {
 function setDom() {
   $('capTitle').textContent = cap.title; $('capSub').textContent = cap.sub; $('capInfo').textContent = cap.info; $('capMsg').textContent = cap.msg;
 }
-function useCap(c) { if (cap.title !== c.title || cap.msg !== c.msg || cap.info !== c.info) { cap.title = c.title; cap.sub = c.sub; cap.info = c.info; cap.msg = c.msg; setDom(); } }
+function useCap(c) { if (cap.title !== c.title || cap.info !== c.info) { cap.title = c.title; cap.sub = c.sub; cap.info = c.info; setDom(); } }
+// показывает ту часть пожелания, чьё время пришло: t секунд от начала, dur это длительности частей
+function msgAt(t, dur, loop) {
+  var total = dur.reduce(function (a, b) { return a + b; }, 0), i, st = 0, text = '', a = 0;
+  if (chunks.length && total > 0) {
+    if (loop) t = ((t % total) + total) % total;
+    for (i = 0; i < chunks.length; i++, st += dur[i - 1]) if (t >= st && (t < st + dur[i] || (!loop && i === chunks.length - 1))) {
+      text = chunks[i]; a = clamp(Math.min((t - st) / 0.35, loop || i < chunks.length - 1 ? (st + dur[i] - t) / 0.35 : 1), 0, 1); break;
+    }
+  }
+  if (text !== cap.msg && (text || a === 0)) { cap.msg = text; $('capMsg').textContent = text; }
+  return text ? a : 0;
+}
 
 function frame(dt) {
   clock += dt;
   readLevel(dt);
   if (show) tickShow(dt);
+  else if (gift && !$('hud').hidden) cap.am = mode === 'galaxy' ? msgAt(clock - idleT0, idleDur, true) : 0;
   var buf = renderer.getDrawingBufferSize(new T.Vector2()), px = buf.y / 900;
   if (mode === 'sky' && sky) {
     skyCam.fov = look.fov * (look.baseFov / 75); skyCam.updateProjectionMatrix();
@@ -376,8 +410,10 @@ function frame(dt) {
 /* ---------- показ: небо, потом галактика с голосом ---------- */
 function startShow(rec) {
   stopVoice();
-  var g = Math.max(voice ? voice.duration + 2.2 : 0, 9.5);
-  show = { t: 0, end: SKY_TIME + g, rec: !!rec, voiceOn: false };
+  var dur = idleDur.slice(), sum = dur.reduce(function (a, b) { return a + b; }, 0);
+  if (voice && sum > 0) dur = dur.map(function (d) { return d / sum * Math.max(voice.duration, chunks.length * 1.5); });   // части идут в такт голосу
+  var g = Math.max(voice ? voice.duration + 2.2 : 0, 9.5, dur.reduce(function (a, b) { return a + b; }, 0) + 2.6);
+  show = { t: 0, end: SKY_TIME + g, rec: !!rec, voiceOn: false, dur: dur };
   fade = 1; cap.a = cap.am = 0; orbit.el = 0.5; orbit.dist = 10.5; look.fov = 75;
   $('bar').hidden = true; $('hud').hidden = false;
 }
@@ -391,17 +427,17 @@ function tickShow(dt) {
     var tg = t - SKY_TIME, endOut = s.rec ? clamp((t - (s.end - 0.8)) / 0.8, 0, 1) : 0;
     mode = 'galaxy'; useCap(galCap);
     if (!s.voiceOn && tg > 0.5) { s.voiceOn = true; playVoice(); }
-    fade = tg < 0.8 ? 1 - tg / 0.8 : endOut; cap.a = clamp((tg - 0.4) / 0.9, 0, 1) * (1 - endOut); cap.am = clamp((tg - 1.6) / 1.2, 0, 1) * (1 - endOut);
+    fade = tg < 0.8 ? 1 - tg / 0.8 : endOut; cap.a = clamp((tg - 0.4) / 0.9, 0, 1) * (1 - endOut); cap.am = msgAt(tg - 0.6, s.dur, false) * (1 - endOut);
   }
   if (t >= s.end) endShow();
 }
 function endShow() {
-  var wasRec = show && show.rec; show = null; fade = 0; cap.a = 1; cap.am = 1;
+  var wasRec = show && show.rec; show = null; fade = 0; cap.a = 1; cap.am = 0; idleT0 = clock;
   if (wasRec) { stopRecording(); return; }
   setMode('galaxy'); $('bar').hidden = false;
 }
 function setMode(m) {
-  mode = m; useCap(m === 'sky' ? skyCap : galCap); cap.a = 1; cap.am = 1;
+  mode = m; useCap(m === 'sky' ? skyCap : galCap); cap.a = 1; idleT0 = clock;
   $('toSky').setAttribute('aria-pressed', m === 'sky'); $('toGalaxy').setAttribute('aria-pressed', m === 'galaxy');
 }
 
@@ -430,11 +466,13 @@ function drawComposite() {
   c.font = '500 40px Unbounded, Onest, sans-serif'; y = 150;
   wrap(c, cap.title, W - 110).forEach(function (l) { c.fillText(l, W / 2, y); y += 52; });
   c.font = '400 28px Onest, sans-serif'; if (cap.sub) { c.fillText(cap.sub, W / 2, y + 2); y += 44; }
-  c.font = '400 22px Onest, sans-serif'; c.fillStyle = '#aab3cf';
-  if (cap.info) wrap(c, cap.info, W - 120).forEach(function (l) { c.fillText(l, W / 2, y + 2); y += 31; });
+  c.font = '400 24px Onest, sans-serif'; c.fillStyle = '#c3cae0'; y += 6;
+  if (cap.info) wrap(c, cap.info, W - 110).forEach(function (l) { c.fillText(l, W / 2, y + 2); y += 34; });
   if (cap.msg) {
     c.globalAlpha = cap.am; c.fillStyle = '#e9ecf7'; c.font = '500 34px Onest, sans-serif';
-    var lines = wrap(c, cap.msg, W - 120); y = H - 150 - lines.length * 46;
+    var lines = wrap(c, cap.msg, W - 150); y = H - 150 - lines.length * 46;
+    c.save(); c.shadowBlur = 0; c.globalAlpha = cap.am * 0.55; c.fillStyle = '#04060d'; var bw = 0; lines.forEach(function (l) { bw = Math.max(bw, c.measureText(l).width); });
+    c.beginPath(); if (c.roundRect) c.roundRect(W / 2 - bw / 2 - 28, y - 52, bw + 56, lines.length * 46 + 34, 24); else c.rect(W / 2 - bw / 2 - 28, y - 52, bw + 56, lines.length * 46 + 34); c.fill(); c.restore();
     lines.forEach(function (l) { c.fillText(l, W / 2, y); y += 46; });
   }
   c.globalAlpha = 0.6; c.shadowBlur = 8; c.fillStyle = '#e9ecf7'; c.font = '400 20px Onest, sans-serif'; c.fillText(SITE, W / 2, H - 48);
@@ -447,7 +485,7 @@ function startRecording() {
   fonts.then(function () {
     comp = document.createElement('canvas'); comp.width = 720; comp.height = 1280; compCtx = comp.getContext('2d');
     stopVoice(); show = null; fade = 1; cap.a = cap.am = 0; $('bar').hidden = true;
-    document.body.classList.add('rec');
+    document.body.classList.add('rec'); comp.id = 'recView'; document.body.appendChild(comp); $('recNote').hidden = false;
     renderer.setPixelRatio(1); renderer.setSize(720, 1280, false); setAspect(720 / 1280);
     var stream = comp.captureStream(30);
     if (audio.ctx) {
@@ -470,7 +508,8 @@ function stopRecording() { if (recorder && recorder.state !== 'inactive') record
 function finishRecording(mime) {
   if (audio.hum) { try { audio.hum.stop(); } catch (e) {} audio.hum = null; }
   if (audio.recDest) { try { audio.analyser.disconnect(audio.recDest); } catch (e) {} audio.recDest = null; }
-  recorder = null; comp = compCtx = null; document.body.classList.remove('rec'); resize();
+  recorder = null; if (comp && comp.parentNode) comp.parentNode.removeChild(comp); $('recNote').hidden = true;
+  comp = compCtx = null; document.body.classList.remove('rec'); resize();
   $('hud').hidden = false; setMode('galaxy'); $('bar').hidden = false;
   var type = mime.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm', blob = new Blob(recChunks, { type: type }); recChunks = [];
   if (resultUrl) URL.revokeObjectURL(resultUrl); resultUrl = URL.createObjectURL(blob);
@@ -543,7 +582,7 @@ function submit(e) {
   if (!picked || norm(picked[0]) !== norm($('fCity').value)) return formError('Выберите город из списка подсказок.');
   var utc; try { utc = zonedToUtc(+d[1], +d[2], +d[3], +t[1], +t[2], zones[picked[5]]); } catch (x) { utc = Date.UTC(+d[1], +d[2] - 1, +d[3], +t[1], +t[2]) - picked[4] / 15 * 3600000; }
   formError('');
-  gift = { to: clean($('fTo').value, 30), from: clean($('fFrom').value, 30), msg: clean($('fMsg').value, 160), utc: utc,
+  gift = { to: clean($('fTo').value, 30), from: clean($('fFrom').value, 30), msg: clean($('fMsg').value, MAX_MSG), ev: +$('fEvent').value || 0, utc: utc,
     dateText: (+d[3]) + ' ' + MONTHS[+d[2] - 1] + ' ' + d[1] + ', ' + t[1] + ':' + t[2], iso: d[0], city: picked[0], lat: picked[3], lon: picked[4] };
   ensureAudio();
   openGift();
@@ -559,6 +598,7 @@ function loadSky() { return skyData ? Promise.resolve(skyData) : fetch('data/sky
 
 /* ---------- запись голоса ---------- */
 var mic = { rec: null, stream: null, chunks: [], timer: 0, t0: 0 };
+var VOICE_HINT = 'Прочитайте вслух своё пожелание: в подарке прозвучит именно эта запись, ваш живой голос. Слова появятся перед глазами, когда начнётся запись. До 60 секунд. Голос остаётся на вашем устройстве и попадает только в ролик.';
 function voiceState(msg) { $('voiceState').textContent = msg; }
 function setVoice(buf) {
   if (buf && buf.duration > MAX_VOICE + 0.5) {
@@ -567,7 +607,7 @@ function setVoice(buf) {
     buf = cut;
   }
   voice = buf; $('voiceDel').hidden = !buf;
-  voiceState(buf ? 'Голос записан: ' + Math.round(buf.duration) + ' с. Он остаётся на вашем устройстве и попадает только в ролик.' : 'До 30 секунд. Запись остаётся на вашем устройстве и попадает только в ролик.');
+  voiceState(buf ? 'Голос записан: ' + Math.round(buf.duration) + ' с. Он остаётся на вашем устройстве и попадает только в ролик.' : VOICE_HINT);
 }
 function decode(blob) {
   if (!ensureAudio()) return voiceState('Этот браузер не умеет работать со звуком.');
@@ -575,7 +615,7 @@ function decode(blob) {
     .then(setVoice, function () { voiceState('Не получилось прочитать запись. Попробуйте записать голос прямо здесь или выберите файл MP3 или M4A.'); });
 }
 function stopMic() {
-  clearInterval(mic.timer); $('recBtn').classList.remove('on'); $('recBtn').textContent = 'Записать голос';
+  clearInterval(mic.timer); $('recBtn').classList.remove('on'); $('recBtn').textContent = 'Записать голос'; $('readBox').hidden = true;
   if (mic.rec && mic.rec.state !== 'inactive') mic.rec.stop();
   if (mic.stream) mic.stream.getTracks().forEach(function (t) { t.stop(); });
   mic.stream = null;
@@ -589,7 +629,8 @@ function toggleMic() {
     mic.rec.ondataavailable = function (e) { if (e.data && e.data.size) mic.chunks.push(e.data); };
     mic.rec.onstop = function () { decode(new Blob(mic.chunks, { type: mic.rec.mimeType || 'audio/webm' })); };
     mic.rec.start(); mic.t0 = Date.now(); $('recBtn').classList.add('on');
-    function tick() { var s = Math.floor((Date.now() - mic.t0) / 1000); $('recBtn').textContent = 'Стоп · 0:' + pad(s); voiceState('Идёт запись. Говорите, осталось ' + (MAX_VOICE - s) + ' с.'); if (s >= MAX_VOICE) stopMic(); }
+    var words = clean($('fMsg').value, MAX_MSG); $('readText').textContent = words || 'Скажите своими словами то, что хотите пожелать.'; $('readBox').hidden = false;
+    function tick() { var s = Math.floor((Date.now() - mic.t0) / 1000); $('recBtn').textContent = 'Стоп · 0:' + pad(s); voiceState('Идёт запись, осталось ' + (MAX_VOICE - s) + ' с. Закончили читать, нажмите «Стоп».'); if (s >= MAX_VOICE) stopMic(); }
     tick(); mic.timer = setInterval(tick, 250);
   }).catch(function () { voiceState('Нет доступа к микрофону. Разрешите его в браузере или выберите готовую запись.'); });
 }
@@ -625,6 +666,8 @@ function start() {
   $('fCity').addEventListener('input', function () { if (picked && norm(picked[0]) !== norm($('fCity').value)) { picked = null; $('cityState').textContent = ''; } suggest(); });
   $('form').addEventListener('submit', function (e) { e.preventDefault(); var ev = e; ready.then(function () { submit(ev); }); });
   $('recBtn').addEventListener('click', toggleMic);
+  function count() { $('msgCount').textContent = $('fMsg').value.length + ' из ' + MAX_MSG; }
+  $('fMsg').addEventListener('input', count); count();
   $('fAudio').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) decode(f); });
   $('voiceDel').addEventListener('click', function () { stopVoice(); setVoice(null); });
 }
